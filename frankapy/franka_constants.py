@@ -53,7 +53,8 @@ class FrankaConstants:
     DEFAULT_FRANKA_INTERFACE_TIMEOUT = 10
     ACTION_WAIT_LOOP_TIME = 0.001
 
-    GRIPPER_CMD_SLEEP_TIME = 0.2
+    # gripper command sleep time ?
+    GRIPPER_CMD_SLEEP_TIME = 0.1   # default value: 0.2
 
     DEFAULT_K_GAINS = [600.0, 600.0, 600.0, 600.0, 250.0, 150.0, 50.0]
     DEFAULT_D_GAINS = [50.0, 50.0, 50.0, 50.0, 30.0, 25.0, 15.0]
@@ -179,7 +180,7 @@ class FrankaConstants:
 
     DEFAULT_SENSOR_PUBLISHER_TOPIC = 'franka_ros_interface/sensor'
     ALTERNATIVE_SENSOR_PUBLISHER_TOPIC = 'franka_ros_interface_1/sensor'
-    DYNAMIC_SKILL_WAIT_TIME = 0.3
+    DYNAMIC_SKILL_WAIT_TIME = 0.05
 
     DEFAULT_HFPC_FORCE_GAIN = [0.1] * 6
     DEFAULT_HFPC_S = [1, 1, 1, 1, 1, 1]

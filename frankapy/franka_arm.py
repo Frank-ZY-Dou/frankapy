@@ -132,7 +132,6 @@ class FrankaArm:
 
             # done init ROS
             self._connected = True
-
         # set default identity tool delta pose
         self._tool_delta_pose = RigidTransform(from_frame='franka_tool', 
                                                to_frame='franka_tool_base')
@@ -396,6 +395,10 @@ class FrankaArm:
 
         tool_base_pose = tool_pose * self._tool_delta_pose.inverse()
 
+        print(f"Target tool center pose from base at ")
+        print(f"translation: {tool_base_pose.translation}")
+        print(f"quaternion: {tool_base_pose.quaternion}")
+            
         if not ignore_virtual_walls and np.any([
             tool_base_pose.translation <= FC.WORKSPACE_WALLS[:, :3].min(axis=0),
             tool_base_pose.translation >= FC.WORKSPACE_WALLS[:, :3].max(axis=0)]):
