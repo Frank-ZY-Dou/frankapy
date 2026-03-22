@@ -28,28 +28,46 @@ class FrankaArmStateClient:
             logging.warn('In offline mode - FrankaArmStateClient will return 0 values.')
             return {
                 'pose': franka_pose_to_rigid_transform(np.eye(4)),
-                'joint_torques': np.zeros(7),
-                'joint_torques_derivative': np.zeros(7),
+                # Joint-level signals
                 'joints': np.zeros(7),
                 'joints_desired': np.zeros(7),
                 'joint_velocities': np.zeros(7),
+                'joint_velocities_desired': np.zeros(7),
+                'joint_torques': np.zeros(7),
+                'joint_torques_desired': np.zeros(7),
+                'joint_torques_external': np.zeros(7),
+                'joint_torques_derivative': np.zeros(7),
+                # Motor-side signals
+                'motor_positions': np.zeros(7),
+                'motor_velocities': np.zeros(7),
+                # End-effector
+                'ee_force_torque': np.zeros(6),
+                # Gripper
                 'gripper_width': 0,
                 'gripper_is_grasped': False,
-                'ee_force_torque': np.zeros(6)
             }
 
         ros_data = self._get_current_robot_state().robot_state
 
         data = {
             'pose': franka_pose_to_rigid_transform(ros_data.O_T_EE),
-            'joint_torques': np.array(ros_data.tau_J),
-            'joint_torques_derivative': np.array(ros_data.dtau_J),
-            'joints': np.array(ros_data.q),
-            'joints_desired': np.array(ros_data.q_d),
-            'joint_velocities': np.array(ros_data.dq),
+            # Joint-level signals
+            'joints': np.array(ros_data.q),                              # measured joint positions
+            'joints_desired': np.array(ros_data.q_d),                    # desired joint positions
+            'joint_velocities': np.array(ros_data.dq),                   # measured joint velocities
+            'joint_velocities_desired': np.array(ros_data.dq_d),         # desired joint velocities
+            'joint_torques': np.array(ros_data.tau_J),                   # measured joint torques (sensor)
+            'joint_torques_desired': np.array(ros_data.tau_J_d),         # desired joint torques (command)
+            'joint_torques_external': np.array(ros_data.tau_ext_hat_filtered),  # estimated external torques
+            'joint_torques_derivative': np.array(ros_data.dtau_J),       # torque derivative
+            # Motor-side signals (before gear reduction)
+            'motor_positions': np.array(ros_data.theta),                 # motor-side positions
+            'motor_velocities': np.array(ros_data.dtheta),               # motor-side velocities
+            # End-effector
+            'ee_force_torque': np.array(ros_data.O_F_ext_hat_K),        # external force/torque at EE
+            # Gripper
             'gripper_width': ros_data.gripper_width,
             'gripper_is_grasped': ros_data.gripper_is_grasped,
-            'ee_force_torque': np.array(ros_data.O_F_ext_hat_K)
         }
 
         return data
